@@ -53,6 +53,9 @@ bench)
   [[ "$iai" == *"iai-callgrind-runner (0.16.1)"* ]] || fail "iai-callgrind-runner is not 0.16.1"
   run gh --version
   run python3 --version
+  yaml=$(python3 -I -c 'import yaml; print(yaml.__version__, yaml.__with_libyaml__)')
+  echo "$yaml"
+  [[ "$yaml" == "6.0.2 True" ]] || fail "PyYAML is not 6.0.2 with libyaml"
   absent wasm-pack cargo-fuzz cue cbindgen
   builds ""
   run valgrind --tool=callgrind --callgrind-out-file="$hello/callgrind.out" "$hello/target/debug/hello"
