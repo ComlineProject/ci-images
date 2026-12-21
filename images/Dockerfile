@@ -197,7 +197,7 @@ FROM rust-base AS bench
 ARG TARGETARCH
 ARG RUST_STABLE
 RUN --mount=type=bind,source=apt-install.sh,target=/apt-install.sh \
-    sh /apt-install.sh python3 valgrind
+    sh /apt-install.sh python3 python3-yaml valgrind
 RUN --mount=type=bind,source=arch.sh,target=/arch.sh \
     --mount=type=bind,source=rustup.sh,target=/rustup.sh \
     --mount=type=bind,from=dl-rustup,source=/out,target=/dl \
@@ -206,7 +206,7 @@ COPY --from=dl-iai /out/ /usr/local/bin/
 COPY --from=dl-gh /out/ /usr/local/bin/
 ENV CI_RUST_STABLE=${RUST_STABLE}
 LABEL org.opencontainers.image.source="https://github.com/ComlineProject/ci-images" \
-      org.opencontainers.image.description="ComlineProject CI: Rust stable, valgrind and iai-callgrind-runner for the benchmarks (see images/versions.md)"
+      org.opencontainers.image.description="ComlineProject CI: Rust stable, valgrind, iai-callgrind-runner and PyYAML for the benchmarks (see images/versions.md)"
 
 
 # ---------------------------------------------------------------------------
