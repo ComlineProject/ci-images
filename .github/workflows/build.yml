@@ -33,8 +33,9 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  # core master's HEAD on 2026-11-12: the source the bench check runs on.
-  CORE_SHA: f9d53265b82c86502439fea1759e256973865853
+  # core master's HEAD on 2026-12-22, its first on Gungraun: the source the bench
+  # check runs on.
+  CORE_SHA: 8f8a87835567b4395dbfb74f26eb3f37a53c7fe8
 
 jobs:
   # Build each image natively for each architecture, as an OCI archive with
@@ -362,7 +363,7 @@ jobs:
 
   # The published ci-bench as a real `container:` job, running core's bench:
   # the way a consuming repository's bench job runs it. seccomp=unconfined,
-  # because iai-callgrind's runner calls `setarch -R`.
+  # because Gungraun's runner calls `setarch -R`.
   bench-container:
     name: bench in the published ci-bench
     needs: merge

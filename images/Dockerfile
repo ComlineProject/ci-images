@@ -2,7 +2,7 @@
 #
 # The CI images of ComlineProject, one Dockerfile, one build target each:
 #
-#   bench  Rust stable, valgrind, iai-callgrind-runner, python3, gh
+#   bench  Rust stable, valgrind, gungraun-runner, iai-callgrind-runner, python3, gh
 #   fuzz   Rust nightly, cargo-fuzz, gh
 #   wasm   Rust stable + wasm32 (browser and WASI), wasm-bindgen, wasm-pack, binaryen
 #   tools  Rust stable + musl, cue, cbindgen, musl-tools, make, jq
@@ -46,6 +46,9 @@ ARG WASM_BINDGEN_SHA256_ARM64=699ddbb724ece16f912b73a98b5341a75f4b8c7886ce152d40
 ARG IAI_CALLGRIND_RUNNER_VERSION=0.16.1
 ARG IAI_CALLGRIND_RUNNER_SHA256_AMD64=436feddb83ec916ddaf401dd1cea45aa329745067e8136a774b2fc581de6b448
 ARG IAI_CALLGRIND_RUNNER_SHA256_ARM64=046c854014745a7d26ecc58cd8b8ca99ef39d856a3ab6b933f34503845d5bfe4
+ARG GUNGRAUN_RUNNER_VERSION=0.20.2
+ARG GUNGRAUN_RUNNER_SHA256_AMD64=4e0e54fded2307d029f44dc55d90228547c8cd7b2f4d819dca92721d2ac5c9ef
+ARG GUNGRAUN_RUNNER_SHA256_ARM64=7f726c6dc1ad49ab650a715e0391259c3cba0b6ba3034879962b99676fa4e57a
 ARG GH_VERSION=2.103.3
 ARG GH_SHA256_AMD64=4c806978ffce1cec70853302a56d70ac6da4f19bae7adca4e1a8ab00633dd91d
 ARG GH_SHA256_ARM64=ee32df2323c8847f5fac6cb6b4b69ca75828e9329a8f22f677021f7b3306ce63
@@ -135,6 +138,18 @@ RUN --mount=type=bind,source=fetch.sh,target=/fetch.sh \
     tar -xzf iai.tgz -C /out --strip-components=1 "iai-callgrind-runner-v${IAI_CALLGRIND_RUNNER_VERSION}-${gnu}/iai-callgrind-runner"; \
     chmod 755 /out/*
 
+FROM dl-base AS dl-gungraun
+ARG TARGETARCH
+ARG GUNGRAUN_RUNNER_VERSION
+ARG GUNGRAUN_RUNNER_SHA256_AMD64
+ARG GUNGRAUN_RUNNER_SHA256_ARM64
+RUN --mount=type=bind,source=fetch.sh,target=/fetch.sh \
+    --mount=type=bind,source=arch.sh,target=/arch.sh \
+    set -eu; . /arch.sh; mkdir -p /out /tmp/dl; cd /tmp/dl; \
+    sh /fetch.sh "https://github.com/gungraun/gungraun/releases/download/v${GUNGRAUN_RUNNER_VERSION}/gungraun-runner-v${GUNGRAUN_RUNNER_VERSION}-${gnu}.tar.gz" "$(sha256_of GUNGRAUN_RUNNER)" gungraun.tgz; \
+    tar -xzf gungraun.tgz -C /out --strip-components=1 "gungraun-runner-v${GUNGRAUN_RUNNER_VERSION}-${gnu}/gungraun-runner"; \
+    chmod 755 /out/*
+
 FROM dl-base AS dl-cue
 ARG TARGETARCH
 ARG CUE_VERSION
@@ -191,8 +206,9 @@ RUN --mount=type=bind,source=apt-install.sh,target=/apt-install.sh \
 
 # ---------------------------------------------------------------------------
 # bench: core's and runtime's instruction-count benchmarks. Run its container
-# with `--security-opt seccomp=unconfined`: iai-callgrind's runner switches
-# ASLR off with `setarch -R`, which Docker's default seccomp profile refuses.
+# with `--security-opt seccomp=unconfined`: Gungraun's and iai-callgrind's
+# runners switch ASLR off with `setarch -R`, which Docker's default seccomp
+# profile refuses.
 FROM rust-base AS bench
 ARG TARGETARCH
 ARG RUST_STABLE
@@ -203,10 +219,11 @@ RUN --mount=type=bind,source=arch.sh,target=/arch.sh \
     --mount=type=bind,from=dl-rustup,source=/out,target=/dl \
     sh /rustup.sh "$RUST_STABLE" stable
 COPY --from=dl-iai /out/ /usr/local/bin/
+COPY --from=dl-gungraun /out/ /usr/local/bin/
 COPY --from=dl-gh /out/ /usr/local/bin/
 ENV CI_RUST_STABLE=${RUST_STABLE}
 LABEL org.opencontainers.image.source="https://github.com/ComlineProject/ci-images" \
-      org.opencontainers.image.description="ComlineProject CI: Rust stable, valgrind, iai-callgrind-runner and PyYAML for the benchmarks (see images/versions.md)"
+      org.opencontainers.image.description="ComlineProject CI: Rust stable, valgrind, gungraun-runner, iai-callgrind-runner and PyYAML for the benchmarks (see images/versions.md)"
 
 
 # ---------------------------------------------------------------------------

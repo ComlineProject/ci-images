@@ -9,7 +9,7 @@ One image per kind of job, each carrying only what those jobs use:
 
 | Image | For | Has |
 |---|---|---|
-| `ghcr.io/comlineproject/ci-bench` | the instruction-count benchmarks | Rust stable, valgrind, iai-callgrind-runner, python3, gh |
+| `ghcr.io/comlineproject/ci-bench` | the instruction-count benchmarks | Rust stable, valgrind, gungraun-runner, iai-callgrind-runner, python3, gh |
 | `ghcr.io/comlineproject/ci-fuzz` | the cargo-fuzz jobs | Rust nightly, cargo-fuzz, gh |
 | `ghcr.io/comlineproject/ci-wasm` | the WebAssembly build | Rust stable with wasm32, wasm-bindgen, wasm-pack, binaryen |
 | `ghcr.io/comlineproject/ci-tools` | cue, cbindgen and the musl build | Rust stable with musl, cue, cbindgen, musl-tools, make, jq |
@@ -40,9 +40,9 @@ jobs:
       - run: cargo build
 ```
 
-The bench job's container needs `--security-opt seccomp=unconfined`:
-iai-callgrind's runner switches ASLR off with `setarch -R`, which Docker's
-default seccomp profile refuses.
+The bench job's container needs `--security-opt seccomp=unconfined`: the
+runners (Gungraun's and iai-callgrind's) switch ASLR off with `setarch -R`,
+which Docker's default seccomp profile refuses.
 
 ```yaml
     container:
