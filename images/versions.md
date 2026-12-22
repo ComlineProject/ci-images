@@ -8,7 +8,7 @@ specification. Why Debian: [`../docs/base-choice.md`](../docs/base-choice.md).
 
 | Image | Jobs | Rust | Also in it |
 |---|---|---|---|
-| `ci-bench` | the instruction-count benchmarks (core, runtime) | stable 1.99.1, minimal | valgrind, iai-callgrind-runner 0.16.1, python3, python3-yaml, gh |
+| `ci-bench` | the instruction-count benchmarks (core, runtime) | stable 1.99.1, minimal | valgrind, gungraun-runner 0.20.2, iai-callgrind-runner 0.16.1, python3, python3-yaml, gh |
 | `ci-fuzz` | the cargo-fuzz jobs (core, runtime) | nightly-2026-11-10, minimal | cargo-fuzz 0.13.2, gh, python3 (the Observatory `report-fuzz` action) |
 | `ci-wasm` | the WebAssembly build (simulator, playground), core's `ir_only` job | stable 1.99.1, minimal, `wasm32-unknown-unknown`, `wasm32-wasip1` | wasm-bindgen 0.2.127, wasm-pack 0.15.1, binaryen, jq, clang (C sources compiled for wasm32: tree-sitter, psm) |
 | `ci-tools` | cue, cbindgen and the musl build (runtime, specification) | stable 1.99.1, minimal, the musl target | cue v0.17.1, cbindgen 0.29.2, musl-tools, make, jq |
@@ -42,9 +42,10 @@ python3 3.13.5, python3-yaml 6.0.2-1+b2, git 2.47.3. The smoke test prints the r
 
 | Tool | Image | Version | Source | Why |
 |---|---|---|---|---|
-| iai-callgrind-runner | bench | 0.16.1 | release binary | Must equal the `iai-callgrind` library: `=0.16.1` in core's `core/Cargo.toml` and runtime's `runtime/core/Cargo.toml`, `runtime/ffi/bench/Cargo.toml`, and 0.16.1 in runtime's `Cargo.lock`. Both bench workflows set `IAI_CALLGRIND_RUNNER_VERSION: 0.16.1`. |
+| iai-callgrind-runner | bench | 0.16.1 | release binary | Must equal the `iai-callgrind` library: `=0.16.1` in runtime's `runtime/core/Cargo.toml` and `runtime/ffi/bench/Cargo.toml`, and 0.16.1 in its `Cargo.lock`. Its bench workflow sets `IAI_CALLGRIND_RUNNER_VERSION: 0.16.1`. It goes when runtime moves to Gungraun, as core has. |
+| gungraun-runner | bench | 0.20.2 | release binary | iai-callgrind's new name. Must equal the `gungraun` library, `=0.20.2` in core's `core/Cargo.toml`: langsframew's bench actions build the runner, in about a minute, when the image's is another version. |
 | valgrind | bench | Debian's, 3.24.0 | apt (snapshot) | Ubuntu 24.04's was 3.22, so instruction counts differ from the hosted runners' by up to 0.44% (see base-choice.md): the baselines are re-recorded on this image. Needs a container started with `--security-opt seccomp=unconfined`. |
-| python3 | bench | Debian's | apt (snapshot) | `.github/scripts/bench-report.py` in the bench workflows. |
+| python3 | bench | Debian's | apt (snapshot) | `.github/scripts/bench-report.py` in runtime's bench workflow, and `bench-check.sh` here. |
 | python3-yaml | bench | Debian's, 6.0.2-1+b2 (PyYAML 6.0.2, with libyaml) | apt (snapshot) | `bench-report.py` reads the ledger of accepted regressions, `accepted-regressions.yaml`, which langsframew's observatory reads too (it reads no TOML). |
 | cargo-fuzz | fuzz | 0.13.2 | `cargo install --locked` | `CARGO_FUZZ_VERSION` in core's and runtime's `fuzz.yml`. Only an amd64 binary is released, so it is built for both architectures. |
 | cbindgen | tools | 0.29.2 | `cargo install --locked` | `CBINDGEN_VERSION` in runtime's `build_test.yml`, and `runtime/ffi/cbindgen.toml`: `comline.h` is generated with exactly this one. No release binaries. |
