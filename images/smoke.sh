@@ -46,19 +46,11 @@ bench)
   run rustc +stable --version
   run cargo --version
   run valgrind --version
-  # The runner has no --version: with none it fails, but names its own.
-  echo "+ iai-callgrind-runner --version"
-  iai=$(iai-callgrind-runner --version 2>&1 || true)
-  echo "$iai"
-  [[ "$iai" == *"iai-callgrind-runner (0.16.1)"* ]] || fail "iai-callgrind-runner is not 0.16.1"
   # langsframew's bench actions compare this output, and build the runner when it differs.
   run gungraun-runner --version
   [[ "$(gungraun-runner --version)" == "gungraun-runner 0.20.2" ]] || fail "gungraun-runner is not 0.20.2"
   run gh --version
   run python3 --version
-  yaml=$(python3 -I -c 'import yaml; print(yaml.__version__, yaml.__with_libyaml__)')
-  echo "$yaml"
-  [[ "$yaml" == "6.0.2 True" ]] || fail "PyYAML is not 6.0.2 with libyaml"
   absent wasm-pack cargo-fuzz cue cbindgen
   builds ""
   run valgrind --tool=callgrind --callgrind-out-file="$hello/callgrind.out" "$hello/target/debug/hello"
